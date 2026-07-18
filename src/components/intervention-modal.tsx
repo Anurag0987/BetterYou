@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { BetterYouState, summarizeHistory } from "@/lib/app-state";
 import { buildRecord } from "@/lib/calculations";
 import {
@@ -222,15 +222,32 @@ function InterventionCard({
   onTryAnother: () => void;
   onRecord: (outcome: Outcome) => void;
 }) {
+  const [remaining, setRemaining] = useState(intervention.durationSeconds);
+
+  useEffect(() => {
+    setRemaining(intervention.durationSeconds);
+  }, [intervention.durationSeconds]);
+
+  useEffect(() => {
+    if (!started || remaining <= 0) {
+      return;
+    }
+
+    const timer = window.setTimeout(() => setRemaining((value) => Math.max(0, value - 1)), 1000);
+    return () => window.clearTimeout(timer);
+  }, [remaining, started]);
+
+  const progress = Math.round(((intervention.durationSeconds - remaining) / intervention.durationSeconds) * 100);
+
   return (
-    <section className="mt-6 grid gap-5 lg:grid-cols-[0.9fr_1.1fr]">
+    <section className="mt-6 grid gap-5 lg:grid-cols-[0.85fr_1.15fr]">
       <aside className="rounded-[2rem] border-2 border-ink bg-moss p-5 text-cream">
         <p className="text-sm font-bold uppercase tracking-[0.2em] text-acid">Pattern callout</p>
-        <p className="mt-3 text-lg leading-8">{intervention.patternCallout}</p>
+        <p className="mt-3 text-lg leading-7">{intervention.patternCallout}</p>
         <div className="mt-6 rounded-3xl bg-ink p-5">
           <p className="text-sm font-bold uppercase tracking-[0.2em] text-acid">Better You</p>
           <p className="mt-3 font-display text-2xl font-black leading-tight">
-            “{intervention.rivalTaunt}”
+            &quot;{intervention.rivalTaunt}&quot;
           </p>
         </div>
         <p className="mt-5 leading-7 text-cream/80">{intervention.addictionInsight}</p>
@@ -243,9 +260,23 @@ function InterventionCard({
 
       <div className="rounded-[2rem] border-2 border-ink bg-white/55 p-5">
         <p className="text-sm font-bold uppercase tracking-[0.2em] text-clay">
-          {intervention.difficulty} · {intervention.durationSeconds} seconds · {intervention.controlPointsAvailable} points
+          {intervention.difficulty} - {intervention.durationSeconds} seconds - {intervention.controlPointsAvailable} points
         </p>
         <h3 className="mt-2 font-display text-4xl font-black">{intervention.interventionTitle}</h3>
+        <div className="mt-5 rounded-[2rem] border-2 border-ink bg-ink p-5 text-cream">
+          <div className="flex items-end justify-between gap-4">
+            <div>
+              <p className="text-sm font-bold uppercase tracking-[0.2em] text-acid">Urge timer</p>
+              <p className="font-display text-6xl font-black tabular-nums">{remaining}s</p>
+            </div>
+            <Button onClick={onStart} type="button" variant="secondary">
+              {started ? "Running" : "Start timer"}
+            </Button>
+          </div>
+          <div className="mt-4 h-4 overflow-hidden rounded-full border border-cream bg-cream/15">
+            <div className="h-full bg-acid transition-all" style={{ width: `${progress}%` }} />
+          </div>
+        </div>
         <ol className="mt-5 grid gap-3">
           {intervention.interventionSteps.map((step, index) => (
             <li key={step} className="rounded-2xl border-2 border-ink bg-cream p-4">
@@ -253,13 +284,8 @@ function InterventionCard({
             </li>
           ))}
         </ol>
-        <p className="mt-5 leading-7 text-moss">{intervention.futureConsequence}</p>
-        <p className="mt-3 font-bold">Next challenge: {intervention.nextChallenge}</p>
 
-        <div className="mt-6 flex flex-wrap gap-3">
-          <Button onClick={onStart} type="button" variant="primary">
-            {started ? "Timer started" : "Start"}
-          </Button>
+        <div className="mt-5 flex flex-wrap gap-3">
           <Button disabled={loading} onClick={onMakeEasier} type="button" variant="ghost">
             Make Easier
           </Button>
@@ -269,8 +295,10 @@ function InterventionCard({
         </div>
 
         {started ? (
-          <div className="mt-6 rounded-3xl border-2 border-ink bg-acid p-4 text-ink">
-            <p className="font-display text-2xl font-black">Complete the pause, then record the result.</p>
+          <div className="mt-5 rounded-3xl border-2 border-ink bg-acid p-4 text-ink">
+            <p className="font-display text-2xl font-black">
+              {remaining === 0 ? "Round complete. Who won?" : "Stay in the pause. Record honestly when ready."}
+            </p>
             <div className="mt-4 grid gap-2 sm:grid-cols-5">
               {outcomeOptions.map((outcome) => (
                 <button

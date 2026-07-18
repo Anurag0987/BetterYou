@@ -3,6 +3,23 @@ import { POST } from "@/app/api/intervention/route";
 import { AddictionInterventionResponseSchema } from "@/lib/domain";
 
 describe("intervention API", () => {
+  it("rejects invalid intervention requests before calling AI", async () => {
+    const response = await POST(
+      new Request("http://localhost/api/intervention", {
+        method: "POST",
+        body: JSON.stringify({
+          addiction: "Unknown habit",
+          trigger: "I opened it automatically",
+          urgeStrength: 10
+        })
+      })
+    );
+
+    const payload = await response.json();
+    expect(response.status).toBe(400);
+    expect(payload.error).toBe("Invalid intervention request.");
+  });
+
   it("returns a validated fallback when Gemini is unavailable", async () => {
     const response = await POST(
       new Request("http://localhost/api/intervention", {

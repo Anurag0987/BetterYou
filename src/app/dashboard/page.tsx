@@ -51,33 +51,58 @@ export default function DashboardPage() {
         <p className="text-sm font-bold uppercase tracking-[0.3em] text-clay">You vs Better You</p>
         <div className="mt-3 grid gap-6 lg:grid-cols-[1fr_auto] lg:items-end">
           <div>
-            <h1 className="font-display text-6xl font-black leading-none">You vs Better You</h1>
-            <p className="mt-4 max-w-3xl text-xl leading-9 text-moss">{status}</p>
-            <p className="mt-2 font-bold">Being 1% better means giving the addiction 1% less control than yesterday.</p>
+            <h1 className="font-display text-6xl font-black leading-none">Beat the next urge.</h1>
+            <p className="mt-4 max-w-2xl text-xl leading-8 text-moss">{status}</p>
           </div>
-          <Button className="text-lg" onClick={() => setInterventionOpen(true)} type="button" variant="secondary">
+          <Button className="text-xl" onClick={() => setInterventionOpen(true)} type="button" variant="secondary">
             The Urge Is Here
           </Button>
         </div>
       </section>
 
-      <section className="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-        <MetricCard label="Control score" value={metrics.controlScore} detail="Points earned by recognizing, delaying, resisting, redirecting, or shortening urges." />
-        <MetricCard label="Urges interrupted" value={metrics.resisted + metrics.delayed + metrics.redirected + metrics.shortened} detail="Primary success metric: harmful urges given less control." />
-        <MetricCard label="Minutes reclaimed" value={Math.round(metrics.reclaimedMinutes)} detail="Time pulled back from addictive sessions, not guaranteed productivity." />
-        <MetricCard label="Relapse restarts" value={metrics.relapseRecoveryCount} detail="Returning after a continued session keeps the loop visible." />
+      <section className="mt-6 grid gap-4 md:grid-cols-3">
+        <div className="rounded-[2rem] border-2 border-ink bg-ink p-6 text-cream shadow-soft">
+          <p className="text-sm font-bold uppercase tracking-[0.2em] text-acid">Current You</p>
+          <p className="mt-2 font-display text-6xl font-black">{metrics.controlScore}</p>
+          <p className="mt-2 text-cream/75">control points</p>
+        </div>
+        <div className="rounded-[2rem] border-2 border-ink bg-acid p-6 text-ink shadow-soft">
+          <p className="text-sm font-bold uppercase tracking-[0.2em]">Better You</p>
+          <p className="mt-2 font-display text-6xl font-black">{metrics.rivalScore}</p>
+          <p className="mt-2 font-bold">{metrics.gap ? `${metrics.gap} point gap` : "You caught the rival"}</p>
+        </div>
+        <div className="rounded-[2rem] border-2 border-ink bg-cream p-6 shadow-soft">
+          <p className="text-sm font-bold uppercase tracking-[0.2em] text-clay">Next move</p>
+          <div className="mt-4 grid gap-2">
+            {["Delay", "Close app", "Replace", "Log relapse"].map((label) => (
+              <button
+                key={label}
+                className="rounded-2xl border-2 border-ink bg-white/70 px-4 py-3 text-left font-bold hover:bg-acid"
+                onClick={() => setInterventionOpen(true)}
+                type="button"
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="mt-6 grid gap-4 md:grid-cols-3">
+        <MetricCard label="Urges interrupted" value={metrics.resisted + metrics.delayed + metrics.redirected + metrics.shortened} detail="Resisted, delayed, redirected, or shortened." />
+        <MetricCard label="Minutes reclaimed" value={Math.round(metrics.reclaimedMinutes)} detail="Time pulled back from the loop." />
+        <MetricCard label="Relapse restarts" value={metrics.relapseRecoveryCount} detail="Returned after giving in." />
       </section>
 
       <section className="mt-6 grid gap-5 lg:grid-cols-[0.9fr_1.1fr]">
         <article className="rounded-[2rem] border-2 border-ink bg-moss p-6 text-cream shadow-soft">
           <p className="text-sm font-bold uppercase tracking-[0.2em] text-acid">Current rival setup</p>
           <h2 className="mt-2 font-display text-4xl font-black">{state.profile.rivalMode}</h2>
-          <div className="mt-5 grid gap-3">
+          <div className="mt-5 grid gap-3 text-sm">
             <p><strong>Habit:</strong> {state.profile.addiction}</p>
             <p><strong>Trigger:</strong> {state.profile.trigger}</p>
             <p><strong>Most dangerous trigger:</strong> {metrics.mostCommonTrigger}</p>
             <p><strong>Best intervention so far:</strong> {metrics.mostEffectiveInterventionType}</p>
-            <p><strong>Better You score:</strong> {metrics.rivalScore}</p>
           </div>
           <Button className="mt-6" onClick={reset} type="button" variant="danger">
             Clear local data

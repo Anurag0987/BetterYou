@@ -100,7 +100,7 @@ export function InsightPanel({
       <div className="flex flex-col justify-between gap-4 md:flex-row md:items-start">
         <div>
           <p className="text-sm font-bold uppercase tracking-[0.2em] text-acid">AI insight</p>
-          <h2 className="font-display text-3xl font-black">Today&apos;s resistance challenge</h2>
+          <h2 className="font-display text-3xl font-black">One smart nudge</h2>
         </div>
         <Button disabled={loading} onClick={refreshInsight} type="button" variant="secondary">
           {loading ? "Generating..." : "Refresh insight"}
@@ -110,8 +110,6 @@ export function InsightPanel({
       {insight ? (
         <div className="mt-6 grid gap-4 md:grid-cols-2">
           <InsightBlock title="Daily challenge" body={insight.dailyChallenge} />
-          <InsightBlock title="Weekly pattern" body={insight.weeklyInsight} />
-          <InsightBlock title="Reclaimed time" body={insight.reclaimedTimeExplanation} />
           <InsightBlock title="Better You says" body={insight.rivalLine} />
         </div>
       ) : (
